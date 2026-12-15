@@ -13,5 +13,24 @@
       "total": "Total: $43.18",
       "confirmation": "Thank you for your order!"
     }
+  },
+  {
+    "scenario": "checkout exitoso con tres productos",
+    "products": [
+      "Sauce Labs Backpack",
+      "Sauce Labs Bolt T-Shirt",
+      "Sauce Labs Onesie"
+    ],
+    "customer": {
+      "firstName": "Maria",
+      "lastName": "Gonzalez",
+      "postalCode": "54321"
+    },
+    "expected": {
+      "subtotal": "Item total: $53.97",
+      "tax": "Tax: $4.32",
+      "total": "Total: $58.29",
+      "confirmation": "Thank you for your order!"
+    }
   }
 ]

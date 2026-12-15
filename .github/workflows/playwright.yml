@@ -17,11 +17,20 @@ jobs:
       run: npm ci
     - name: Install Playwright Browsers
       run: npx playwright install --with-deps
-    - name: Run Playwright tests
+    # En los Pull Requests se ejecuta SauceDemo; en los pushes, la suite completa.
+    - name: Run SauceDemo tests for pull requests
+      if: ${{ github.event_name == 'pull_request' }}
+      run: npx playwright test --grep @saucedemo
+    - name: Run full Playwright suite for pushes
+      if: ${{ github.event_name == 'push' }}
       run: npx playwright test
     - uses: actions/upload-artifact@v4
-      if: ${{ !cancelled() }}
+      # Publica el reporte y la evidencia aunque falle alguno de los tests.
+      if: ${{ always() }}
       with:
-        name: playwright-report
-        path: playwright-report/
+        name: playwright-report-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |
+          playwright-report/
+          test-results/
+        if-no-files-found: warn
         retention-days: 30

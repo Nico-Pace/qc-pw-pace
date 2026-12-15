@@ -20,6 +20,7 @@ test.describe(
   "SauceDemo - Carrito y checkout",
   { tag: ["@saucedemo", "@cart", "@checkout"] },
   () => {
+    // El provider carga los escenarios JSON; cada entrada genera sus pruebas.
     for (const scenario of loadSauceDemoCheckoutScenarios()) {
       test(
         `agrega productos al carrito (${scenario.scenario})`,
@@ -139,6 +140,9 @@ test.describe(
               await inventoryPage.addProductToCart(product);
             }
             await inventoryPage.openCart();
+            await cartPage.waitUntilLoaded();
+            // El carrito debe contener exactamente los productos del escenario.
+            expect(await cartPage.getItemCount()).toBe(scenario.products.length);
             expect(await cartPage.getItemNames()).toEqual(scenario.products);
           });
 
@@ -153,6 +157,7 @@ test.describe(
 
           await test.step("Verifica el resumen y los importes del pedido", async () => {
             await overviewPage.waitUntilLoaded();
+            // Contrasta productos, subtotal, impuesto y total con las expectativas del JSON.
             expect(await overviewPage.getItemCount()).toBe(
               scenario.products.length,
             );
@@ -166,6 +171,7 @@ test.describe(
 
           await test.step("Finaliza el pedido y verifica la confirmación", async () => {
             await overviewPage.finish();
+            // Confirma que completar la compra lleva al mensaje de éxito esperado.
             await expect
               .poll(() => completePage.getCompleteHeaderText())
               .toBe(scenario.expected.confirmation);
